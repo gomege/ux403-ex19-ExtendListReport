@@ -287,6 +287,8 @@ Step 2, manifest:
 
 Check the result in `manifest.json` (`extends` → `extensions` → `sap.ui.controllerExtensions` → `sap.suite.ui.generic.template.ListReport.view.ListReport`): controller name and the action with `requiresSelection: true`. Check the press handler name the guide writes; the course text mentions `onCalculateDifferenceZCDS_UX403_BDFT_##`, the figure `onCalculateDifference` (see errata).
 
+**Result 17.12.2026:** `create-controller-extension` takes only page type, controller name and page ID (no action fields) and failed for this app: *Dependency sap.fe.templates is missing in the manifest.json. Fiori elements FPM requires the SAP FE libraries.* It is meant for OData V4 (Flexible Programming Model) and changed nothing. Hand edit, checked against `search_docs` (*Enabling Actions Added Using Extension Points*, OData V2 List Report): `sap.ui5` → `extends` → `extensions` → `sap.ui.controllerExtensions` → `sap.suite.ui.generic.template.ListReport.view.ListReport` with `controllerName` `ztrainlrext.salesorders.ext.controller.ListReportExt` and `sap.ui.generic.app` → `ZCDS_UX403_BDFT_00` → `Actions` → `CalculateDifference` (`id` `CalculateDifference`, `text` `{@i18n>calculateDifference}`, `press` `onCalculateDifference`, `requiresSelection` `true`); text *Calculate Difference* in `i18n.properties`. `run_manifest_validation` valid, `run_ui5_linter` only the accepted finding. The controller file follows in step 10; the app cannot load the extension before.
+
 ## 10. Implement the action
 
 `webapp/ext/controller/ListReportExt.controller.js`, with module imports instead of the course's globals:
@@ -300,8 +302,15 @@ sap.ui.define([
     "use strict";
 
     return {
+        /**
+         * Table toolbar action "Calculate Difference" (requires a selected row):
+         * reads the selected sales order and shows the difference between
+         * gross and net amount as a message.
+         */
         onCalculateDifference: function () {
-            var oModel = this.getOwnerComponent().getModel();
+            var oComponent = this.getOwnerComponent();
+            var oModel = oComponent.getModel();
+            var oBundle = oComponent.getModel("i18n").getResourceBundle();
             var aSelectedContexts = this.extensionAPI.getSelectedContexts();
             var sBindingPath = aSelectedContexts[0].getPath();
 
@@ -311,17 +320,16 @@ sap.ui.define([
                 return new Promise(function (fnResolve, fnReject) {
                     oModel.read(sBindingPath, {
                         success: function (oData) {
-                            var fDifference = (oData.GrossAmount - oData.NetAmount).toFixed(2);
+                            var sDifference = (oData.GrossAmount - oData.NetAmount).toFixed(2);
                             Messaging.addMessages(new Message({
-                                message: "The difference between the Gross Amount and Net Amount is "
-                                    + fDifference + " " + oData.CurrencyCode,
+                                message: oBundle.getText("calculateDifferenceMessage", [sDifference, oData.CurrencyCode]),
                                 persistent: true,
                                 type: MessageType.Success
                             }));
                             fnResolve();
                         },
-                        error: function () {
-                            fnReject();
+                        error: function (oError) {
+                            fnReject(oError);
                         }
                     });
                 });
@@ -336,7 +344,10 @@ sap.ui.define([
 - Logic as in the course (figures in Task 3.2): OData model, selected context, `read` inside a Promise, message to the message manager, `securedExecution`.
 - `sap/ui/core/Messaging` and `sap/ui/core/message/MessageType` replace `sap.ui.getCore().getMessageManager()` and `sap.ui.core.MessageType` (deprecated). Check that the sandbox UI5 version provides them (1.118 or later).
 - The currency comes from the sales order instead of the fixed `EUR`.
+- The message text is in `i18n.properties` (`calculateDifferenceMessage`, placeholders for difference and currency), following the UI5 guidelines.
 - Run `get_guidelines` before writing the code, `run_ui5_linter` (and `run_manifest_validation`) after.
+
+**Result 17.12.2026:** `get_guidelines` read; `get_api_reference` confirms `sap/ui/core/Messaging` (`addMessages`) in 1.136.23. Controller created as above, `run_ui5_linter` without findings for it (only the accepted manifest finding), `run_manifest_validation` valid. Between steps 9 and 10 the preview showed *Target was not found. Cannot read properties of undefined (reading 'getMetadata')*: the browser capture showed `404` for `/ext/controller/ListReportExt.controller.js`, the controller the manifest already referenced; with the file in place the server returns `200`.
 
 ## 11. Test the app
 
@@ -442,9 +453,10 @@ One exercise per repository, so `main` is enough.
 - **Backend via abapGit pull (Ex18):** DDLS/DDLX written into `src/` in abapGit format were pulled without differences. The pull activated the view but **did not generate the `@OData.publish` service**; reactivating the view in ADT generated it. Service registration (`$TMP`) and abapGit push then worked as usual (`IWSV`, `IWMO`, `IWVB`, one `SUSH` with `S_SERVICE` defaults only; no `SICF`/`IWSG`). Steps 2–6.
 - **Generator via `fiori-mcp` (Ex18):** `generate_fiori_app_odata` writes a real FLP sandbox under `webapp/test/` and the real host and client into tracked files (`ui5*.yaml`, `.appGenInfo.json`, app `README.md`). Align with the predecessor app right after generation and remove `webapp/test/` (step 7).
 - **Wrong floorplan from the generator (Ex17):** generator 1.20.4 once produced a List Report instead of the requested ALP. Check `sourceTemplate.id` right after generation; here it must end in `:lrop` (step 7).
-- **MCP functions (Ex17/Ex18):** `list_functionality` offered nothing for annotations (`Common.ValueList`) and no `keyPerformanceIndicators` setting, but it does offer manifest settings (page and table settings) and `create-controller-extension`. Use MCP where it exists; otherwise hand edits checked against `search_docs`, then `run_manifest_validation` and `run_ui5_linter` (steps 8–10).
+- **MCP functions (Ex17/Ex18):** `list_functionality` offered nothing for annotations (`Common.ValueList`) and no `keyPerformanceIndicators` setting, but it does offer manifest settings (page and table settings). Its `create-controller-extension` and `add-building-block` need OData V4 (Ex19: `create-controller-extension` fails with *sap.fe.templates is missing* on this V2 app). Use MCP where it exists; otherwise hand edits checked against `search_docs`, then `run_manifest_validation` and `run_ui5_linter` (steps 8–10).
 - **Metadata download (Ex18):** `download_odata_service_metadata` fetches only `$metadata`, not the `_VAN` annotation document; the generator downloads both, so the UI annotations are checked in `webapp/localService/` after step 7 (step 5).
 - **abapGit commit messages (Ex19):** the abapGit push for the service files was committed with the system ID in its message; it was reworded and `main` force-pushed (17.12.2026). Write abapGit commit messages without system names, e.g. `Ex19: …`.
+- **Controller extension before its file (Ex19):** once `manifest.json` names a controller extension, the List Report fails with *Target was not found … reading 'getMetadata'* until the controller file exists. Create the file in the same step as the manifest entry. A browser capture (HAR) shows the `404`; HAR files hold cookies and auth headers and are ignored (`debbug/`, `*.har`).
 - **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up after a browser reload, without a restart.
 - **Deploy (Ex17/Ex18):** dry run first and check the target host. `fiori deploy` waits for a confirmation a non-interactive shell cannot give: after `npm run build`, `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (step 12).
 

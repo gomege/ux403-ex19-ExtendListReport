@@ -74,6 +74,28 @@
         "sap.suite.ui.generic.template": {}
       }
     },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.suite.ui.generic.template.ListReport.view.ListReport": {
+            "controllerName": "ztrainlrext.salesorders.ext.controller.ListReportExt",
+            "sap.ui.generic.app": {
+              "ZCDS_UX403_BDFT_00": {
+                "EntitySet": "ZCDS_UX403_BDFT_00",
+                "Actions": {
+                  "CalculateDifference": {
+                    "id": "CalculateDifference",
+                    "text": "{@i18n>calculateDifference}",
+                    "press": "onCalculateDifference",
+                    "requiresSelection": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "contentDensities": {
       "compact": true,
       "cozy": true

@@ -13,3 +13,6 @@ Thumbs.db
 *.personal.yaml
 # Local editor/launch settings (generated with the real client)
 .vscode/
+# Local browser captures (HAR files hold cookies and auth headers; never commit)
+debbug/
+*.har
