@@ -260,6 +260,10 @@ The course does this with Guided Development → *Add and edit table columns*:
 
 The guide writes a local `UI.LineItem` into `annotation.xml`. A local `UI.LineItem` **replaces** the backend one; check that all five columns are in it (Sales Order ID, Business Partner ID, Company, Gross Amount, Net Amount), in this order.
 
+**Result 17.12.2026:** `list_functionality` again offered nothing for annotations (manifest settings, page functions, `create-controller-extension`, and `add-building-block`, which needs OData V4); the column settings only cover width and alignment of the four existing columns. Hand edit: local `UI.LineItem` on `SAP.ZCDS_UX403_BDFT_00Type` (generated alias `SAP`) with the five `UI.DataField` records *SalesOrderID*, *CustomerID*, *CustomerName*, *GrossAmount*, *NetAmount*; labels come from `$metadata`. `search_docs` (*Configuring the List Area (LineItem)*, *Overriding Back-End Annotations into Local Annotation Files*) confirms the syntax and the copy-and-extend approach. `manifest.json` loads `ZCDS_UX403_BDFT_00_CDS_VAN` before `annotation`, so the local term wins. Well-formed, `run_manifest_validation` valid, `run_ui5_linter` only the accepted finding.
+
+**Test:** the list report shows five columns; *Net Amount* with currency.
+
 ## 9. Custom action *Calculate Difference*
 
 First `fiori-mcp` `list_functionality`: in Ex17/Ex18 it offered manifest settings and `create-controller-extension`. Try `create-controller-extension` (`get_functionality_details` → `execute_functionality`) for the controller; if the action entry is not part of it, add it in `manifest.json` by hand, checked against `search_docs`. Then `run_manifest_validation` and `run_ui5_linter`. Course route (reference): Guided Development → *Add a custom action to a page using extensions*.
