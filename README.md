@@ -210,6 +210,7 @@ Comes with the same abapGit pull as the view (step 2); check in ADT that it is a
 - `ZCDS_UX403_BDFT_00_CDS_VAN` contains `UI.HeaderInfo`, `UI.LineItem` (four columns) and `UI.SelectionFields`.
 - If the old state is returned, clear the caches (`/IWFND/CACHE_CLEANUP`, `/IWBEP/CACHE_CLEANUP`).
 - **With `fiori-mcp`** (Ex18): `list_sap_systems` and `download_odata_service_metadata`, only with the user's OK. The tool downloads only `$metadata`, not the `_VAN` annotation document: check the UI annotations in the annotation file the generator downloads in step 7 (`webapp/localService/…/ZCDS_UX403_BDFT_00_CDS_VAN.xml`).
+- **Result 17.12.2026:** abapGit pull without differences, view reactivated in ADT, service registered in `$TMP`, abapGit push with `IWSV`, `IWMO`, `IWVB` and one `SUSH` (`S_SERVICE` defaults only); no `SICF`/`IWSG`. `$metadata` downloaded with `fiori-mcp` `download_odata_service_metadata`: entity set `ZCDS_UX403_BDFT_00` (`sap:searchable="true"`, read-only), key `SalesOrderID`; `GrossAmount` and `NetAmount` with `sap:unit="CurrencyCode"`, `CurrencyCode` with `sap:semantics="currency-code"`. The data element labels match the course columns exactly: *Sales Order ID*, *Business Partner ID*, *Company*, *Gross Amount*, *Net Amount* (open assumption resolved). `_VAN` follows in step 7.
 
 ## 6. Push the backend with abapGit
 
@@ -384,7 +385,7 @@ One exercise per repository, so `main` is enough.
 
 ## Open Assumptions
 
-- **Differences from the tested SADL view** (`ZCDS_UX403_SADL_00` / `ZCDS_UX403_SADL_00_UI`, besides names and dropped fields). Already activated in this sandbox by other views: `@AbapCatalog.compiler.compareFilter: true` and `@AccessControl.authorizationCheck: #CHECK` without an access control (Ex14–Ex18); `@Semantics.amount.currencyCode` on an amount whose currency field is renamed, plus `@Semantics.currencyCode: true` (Ex15, on `SEPM_I_SalesOrderItem`); `@UI.headerInfo.description` (Ex15). **Never activated before:** the currency semantics on `GrossAmount` and `NetAmount` of `SEPM_I_SalesOrder` (SADL had none there); header info with `description: CustomerName` and without `type: #STANDARD`; `@UI.selectionField` on `SalesOrderID`. Low risk; expect at most warnings at the pull. **Kept from SADL (17.12.2026):** `@Search.searchable`, `@Search.defaultSearchElement` on `SalesOrderID`, `CustomerID`, `CustomerName`, and `@UI.hidden` on `CurrencyCode`. **Dropped on purpose:** the value help association `_CustomerVH` / `@Consumption.valueHelp`, the explicit column labels and `importance` of the SADL metadata extension (labels now come from the SEPM data elements; not yet seen in this view). The course views in `ux403_BE` on `SEPM_I_SalesOrder` activate `GrossAmount`/`NetAmount` without own currency semantics, so the inherited reference is enough there too.
+- **Differences from the tested SADL view** (`ZCDS_UX403_SADL_00` / `ZCDS_UX403_SADL_00_UI`, besides names and dropped fields). Already activated in this sandbox by other views: `@AbapCatalog.compiler.compareFilter: true` and `@AccessControl.authorizationCheck: #CHECK` without an access control (Ex14–Ex18); `@Semantics.amount.currencyCode` on an amount whose currency field is renamed, plus `@Semantics.currencyCode: true` (Ex15, on `SEPM_I_SalesOrderItem`); `@UI.headerInfo.description` (Ex15). **Never activated before:** the currency semantics on `GrossAmount` and `NetAmount` of `SEPM_I_SalesOrder` (SADL had none there); header info with `description: CustomerName` and without `type: #STANDARD`; `@UI.selectionField` on `SalesOrderID`. Low risk; expect at most warnings at the pull. **Kept from SADL (17.12.2026):** `@Search.searchable`, `@Search.defaultSearchElement` on `SalesOrderID`, `CustomerID`, `CustomerName`, and `@UI.hidden` on `CurrencyCode`. **Dropped on purpose:** the value help association `_CustomerVH` / `@Consumption.valueHelp`, the explicit column labels and `importance` of the SADL metadata extension (labels now come from the SEPM data elements; confirmed in `$metadata`: they match the course). The course views in `ux403_BE` on `SEPM_I_SalesOrder` activate `GrossAmount`/`NetAmount` without own currency semantics, so the inherited reference is enough there too.
 - **DDL source name.** The SADL DDL source is `ZCDS_UX403_SADLV2` and defines the entity `ZCDS_UX403_SADL_00`; here source and entity share the name `ZCDS_UX403_BDFT_00` (as Ex14–Ex18).
 - **`.ddls.baseinfo`.** `FROM`: `SEPM_I_BUSINESSPARTNER` (from the `_Customer` path) and `SEPM_I_SALESORDER`; no `ASSOCIATED` (no association is exposed; SADL listed `ZC_UX403CUSTOMERVH`). abapGit rewrites it on the next push.
 - **What `BDFT` was.** The course service is not created in this series; the name may stand for a draft-enabled view. The exercise uses no draft feature, so a plain view is enough.
@@ -412,9 +413,9 @@ One exercise per repository, so `main` is enough.
 - ✅ route and lessons from Ex17/Ex18 carried over (17.12.2026)
 - ✅ names and app ID confirmed; service registration in `$TMP`, repository public (17.12.2026)
 - ✅ checklist *Before Scaffolding* completed (17.12.2026)
-- [ ] backend objects created and activated (company sandbox)
-- [ ] service registered as local object and verified
-- [ ] backend pushed with abapGit
+- ✅ backend objects pulled with abapGit and reactivated (17.12.2026)
+- ✅ service registered as local object; `$metadata` verified (17.12.2026)
+- ✅ backend pushed with abapGit (17.12.2026)
 - [ ] Fiori Elements app generated, cleaned and validated
 - [ ] *Net Amount* column and custom action added and tested live
 - [ ] deployed and tested in the sandbox
@@ -437,6 +438,7 @@ One exercise per repository, so `main` is enough.
 - **Wrong floorplan from the generator (Ex17):** generator 1.20.4 once produced a List Report instead of the requested ALP. Check `sourceTemplate.id` right after generation; here it must end in `:lrop` (step 7).
 - **MCP functions (Ex17/Ex18):** `list_functionality` offered nothing for annotations (`Common.ValueList`) and no `keyPerformanceIndicators` setting, but it does offer manifest settings (page and table settings) and `create-controller-extension`. Use MCP where it exists; otherwise hand edits checked against `search_docs`, then `run_manifest_validation` and `run_ui5_linter` (steps 8–10).
 - **Metadata download (Ex18):** `download_odata_service_metadata` fetches only `$metadata`, not the `_VAN` annotation document; the generator downloads both, so the UI annotations are checked in `webapp/localService/` after step 7 (step 5).
+- **abapGit commit messages (Ex19):** the abapGit push for the service files was committed with the system ID in its message; it was reworded and `main` force-pushed (17.12.2026). Write abapGit commit messages without system names, e.g. `Ex19: …`.
 - **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up after a browser reload, without a restart.
 - **Deploy (Ex17/Ex18):** dry run first and check the target host. `fiori deploy` waits for a confirmation a non-interactive shell cannot give: after `npm run build`, `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (step 12).
 
