@@ -37,7 +37,7 @@ This repository is **independent**: no shared Git history, no submodule, no shar
                 └─────────────────────────────────────────────┘
 ```
 
-- **The company sandbox is the source of truth for `src/`.** Objects are created in ADT and serialized by abapGit. Never edit `src/` by hand.
+- **The company sandbox is the source of truth for `src/`.** Objects are serialized by abapGit. Never edit `src/` by hand, with one exception from Ex18: the first version of the view and the metadata extension is written into `src/` and pulled into the sandbox (see [Route](#route-from-ex18)).
 - **Git is the source of truth for everything else** (`README.md`, `.abapgit.xml`, `fiorielements-FE/`).
 - A computer **in the office network** reaches the sandbox directly: the app is generated, previewed live and deployed there. Other computers run the app with **mock data** only.
 - IDES is not used for this exercise.
@@ -46,7 +46,7 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 
 ## Names
 
-`##` from the course is replaced by `00`.
+`##` from the course is replaced by `00`. All names confirmed by the user on 17.12.2026.
 
 | Item | Name | Note |
 |---|---|---|
@@ -55,7 +55,7 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 | Metadata extension | `ZCDS_UX403_BDFT_00_UI` | all `@UI.*` annotations |
 | OData service | `ZCDS_UX403_BDFT_00_CDS` | generated on activation |
 | Main entity | `ZCDS_UX403_BDFT_00` | entity type `ZCDS_UX403_BDFT_00Type` (generated) |
-| Fiori Elements app | folder `fiorielements-FE/`, app ID `ztrainlrext.salesorders` (**proposal**) | confirm before generation, fixed afterwards |
+| Fiori Elements app | folder `fiorielements-FE/`, app ID `ztrainlrext.salesorders` | confirmed 17.12.2026, fixed after generation |
 | Deployment | BSP `ZUX403_LREXT`, package `$ZCODE_UX403_UI` | local package, never the abapGit package |
 
 ---
@@ -64,16 +64,16 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 
 ### In the company sandbox (office network)
 
-- [ ] **EPM demo data exists.** Data Preview (F8) on `SEPM_I_SalesOrder` returns rows (it did for Ex05–13).
-- [ ] **Names are free.** No `ZCDS_UX403_BDFT_00`, SQL view `ZCDSUX403BDFT00` or package `ZCODE_GIT_UX403_EX19_LREXT` exists yet.
-- [ ] **Gateway system alias** for the service registration (same as for Ex15).
-- [ ] **SAPUI5 version** of the sandbox (1.136 for Ex15; check whether it is unchanged).
-- [ ] **Local package `$ZCODE_UX403_UI`** exists.
+- [x] **EPM demo data exists.** Data Preview (F8) on `SEPM_I_SalesOrder` returns rows (it did for Ex05–13).
+- [x] **Names are free.** No `ZCDS_UX403_BDFT_00`, SQL view `ZCDSUX403BDFT00` or package `ZCODE_GIT_UX403_EX19_LREXT` exists yet.
+- [x] **Gateway system alias** for the service registration (same as for Ex15).
+- [x] **SAPUI5 version** of the sandbox: 1.136.23 (unchanged since Ex18, confirmed 17.12.2026).
+- [x] **Local package `$ZCODE_UX403_UI`** exists.
 
 ### On the working computer
 
-- [ ] Repository cloned, local Claude Code files in place, claude-git-guard installed.
-- [ ] Node.js 22.13 or newer; Fiori MCP and UI5 MCP servers registered for this folder (local scope is per folder).
+- [x] Repository cloned, local Claude Code files in place, claude-git-guard installed.
+- [x] Node.js 22.13 or newer (22.17.0); Fiori MCP and UI5 MCP servers registered for this folder (local scope is per folder).
 
 ---
 
@@ -98,7 +98,20 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 | Course system, SAP BTP trial and SAP Business Application Studio | Company sandbox; SAP Fiori tools in VS Code, connected directly (no destination) |
 | Columns added with Guided Development as local annotations | Columns *Sales Order ID* to *Gross Amount* in the metadata extension; only *Net Amount* is added locally with Guided Development, as the course intends (Task 2) |
 | Controller code with global names (`sap.ui.core.message.Message`, `sap.ui.getCore()`) and a fixed currency `EUR` | Same logic with module imports (UI5 linter clean) and the currency of the sales order; the course version is shown for reference |
-| Module name `listext.student##` | App ID `ztrainlrext.salesorders` (proposal) |
+| Module name `listext.student##` | App ID `ztrainlrext.salesorders` |
+
+---
+
+## Route (from Ex18)
+
+The faster route of Ex18 (*Reusable Route* in `ux403-ex18-TitleArea`), adapted:
+
+1. **Backend source into `src/`** in abapGit format (`.ddls.asddls`, `.ddls.xml` with BOM, `.ddls.baseinfo`, `.ddlx.asddlxs`, `.ddlx.xml`), from the source in steps 2–3; no service files. Commit and push.
+2. **Sandbox:** abapGit **Pull**, **reactivate the view in ADT** (the pull does not generate the `@OData.publish` service), register the service, abapGit push (service files come back).
+3. **Metadata:** `fiori-mcp` `list_sap_systems` and `download_odata_service_metadata`.
+4. **App:** `fiori-mcp` `generate_fiori_app_odata`, folder renamed to `fiorielements-FE/`; check the floorplan; align config files and npm scripts with the Ex18 app; remove `webapp/test/`; no host or client in tracked files; `npm install`.
+5. **Extensions:** `fiori-mcp` `list_functionality` first; otherwise hand edits checked with `search_docs`; then `run_manifest_validation` and `run_ui5_linter`.
+6. **Test** live (`start-personal`), **deploy** dry run (check the target), deploy, test in the sandbox.
 
 ---
 
@@ -107,8 +120,8 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 ## 1. Prepare the sandbox
 
 1. Complete the checklist [Before Scaffolding](#before-scaffolding).
-2. Create the package `ZCODE_GIT_UX403_EX19_LREXT`, of the same type as `ZCODE_GIT_UX403_EX15_OVP`. Use a neutral description.
-3. In abapGit: **New Online** → URL of this repository, branch `main`, package `ZCODE_GIT_UX403_EX19_LREXT`.
+2. Create the package `ZCODE_GIT_UX403_EX19_LREXT`, of the same type as `ZCODE_GIT_UX403_EX18_ALPK`. Use a neutral description.
+3. In abapGit: **New Online** → URL of this repository, branch `main`, package `ZCODE_GIT_UX403_EX19_LREXT`. Do not pull yet if `src/` holds only the package.
 
 ## 2. CDS view `ZCDS_UX403_BDFT_00`
 
@@ -119,12 +132,18 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 @EndUserText.label: 'UX403 List Report Extension'
 @Metadata.allowExtensions: true
 @OData.publish: true
+@Search.searchable: true
 
 define view ZCDS_UX403_BDFT_00
   as select from SEPM_I_SalesOrder
 {
+      @Search.defaultSearchElement: true
   key SalesOrder                     as SalesOrderID,
+
+      @Search.defaultSearchElement: true
       _Customer.BusinessPartner      as CustomerID,
+
+      @Search.defaultSearchElement: true
       _Customer.CompanyName          as CustomerName,
 
       @Semantics.amount.currencyCode: 'CurrencyCode'
@@ -138,11 +157,14 @@ define view ZCDS_UX403_BDFT_00
 }
 ```
 
-- Field names as in `ZCDS_UX403_SADL_00` (Ex05–13), which match the course columns *SalesOrderID*, *CustomerID*, *CustomerName*, *GrossAmount*, *NetAmount*.
+- Field names as in `ZCDS_UX403_SADL_00` (Ex05–13), which match the course columns *SalesOrderID*, *CustomerID*, *CustomerName*, *GrossAmount*, *NetAmount*. The course reference views in `ux403_BE` (e.g. `C_UX403ListReportSFields`) use `SalesOrder`, `CompanyName`, `Currency` instead; the SADL names are kept because course Task 2 uses *SalesOrderId*/*CustomerId*/*CustomerName*.
+- Search field as in the SADL view (`@Search.*` in the view, `@UI.hidden` on `CurrencyCode` in the metadata extension).
 - The currency semantics are set from the start (lesson from Ex15: the alias can break the amount–currency link).
 - Labels come from the SEPM data elements (course screenshot: *Sales Order ID*, *Business Partner ID*, *Company*, *Gross Amount*, *Net Amount*).
 
-Activate (Ctrl+F3), Data Preview (F8). Activation generates the service `ZCDS_UX403_BDFT_00_CDS`.
+**Route (Ex18):** this source and the metadata extension (step 3) are written into `src/` in abapGit format and pushed to `main`. In the sandbox: abapGit **Pull**. The pull activates the objects but does **not** generate the `@OData.publish` service: open the view in ADT and **reactivate** it (Ctrl+F3). This generates `ZCDS_UX403_BDFT_00_CDS`. Then Data Preview (F8).
+
+The source follows the tested SADL view `ZCDS_UX403_SADL_00` (Ex05–13); differences that were never activated before are listed in [Open Assumptions](#open-assumptions).
 
 ## 3. Metadata extension `ZCDS_UX403_BDFT_00_UI`
 
@@ -169,44 +191,64 @@ annotate view ZCDS_UX403_BDFT_00 with
   GrossAmount;
 
   // NetAmount: column added locally with Guided Development (step 8)
+
+  @UI.hidden: true
+  CurrencyCode;
 }
 ```
 
-Activate.
+Comes with the same abapGit pull as the view (step 2); check in ADT that it is active.
 
 ## 4. Register the OData service as a local object
 
 1. `/IWFND/MAINT_SERVICE` → **Add Service** → system alias from the checklist → search `ZCDS_UX403_BDFT_00_CDS`.
-2. In the package assignment, choose **Local Object** (`$TMP`).
+2. In the package assignment, choose **Local Object** (`$TMP`). Decided 17.12.2026: `$TMP`, the repository stays **public** (as Ex17/Ex18, unlike Ex16).
 
 ## 5. Verify the service
 
 - `$metadata` of `/sap/opu/odata/sap/ZCDS_UX403_BDFT_00_CDS/` contains the entity set `ZCDS_UX403_BDFT_00`; `GrossAmount` and `NetAmount` have `sap:unit="CurrencyCode"`.
 - `ZCDS_UX403_BDFT_00_CDS_VAN` contains `UI.HeaderInfo`, `UI.LineItem` (four columns) and `UI.SelectionFields`.
 - If the old state is returned, clear the caches (`/IWFND/CACHE_CLEANUP`, `/IWBEP/CACHE_CLEANUP`).
+- **With `fiori-mcp`** (Ex18): `list_sap_systems` and `download_odata_service_metadata`, only with the user's OK. The tool downloads only `$metadata`, not the `_VAN` annotation document: check the UI annotations in the annotation file the generator downloads in step 7 (`webapp/localService/…/ZCDS_UX403_BDFT_00_CDS_VAN.xml`).
 
 ## 6. Push the backend with abapGit
 
-Commit e.g. `Ex19: sales order view and metadata extension`, push to `main`. Expected: package, one DDLS, one DDLX, `IWSV`, `IWMO`, `IWVB`, maybe one `SUSH` (check its content). **Not expected:** `SICF`, `IWSG`.
+Commit e.g. `Ex19: service registration`, push to `main`. The DDLS/DDLX files should come back unchanged (Ex18: no differences). New: `IWSV`, `IWMO`, `IWVB`, maybe one `SUSH` (check its content; Ex18: `S_SERVICE` defaults only). **Not expected:** `SICF`, `IWSG`. Check the staging list before the push.
 
 ## 7. Generate the Fiori Elements app (office network)
 
-| Generator step | Value |
+Generated with `fiori-mcp` `generate_fiori_app_odata` (as Ex18), with the fields `download_odata_service_metadata` returns:
+
+| Generator parameter | Value |
 |---|---|
-| Template | List Report Page (OData V2) |
+| Floorplan | `FE_LROP` (List Report Object Page, OData V2) |
 | Service / main entity | `ZCDS_UX403_BDFT_00_CDS` / `ZCDS_UX403_BDFT_00` |
-| Module / namespace | `salesorders` / `ztrainlrext` (confirm first) |
+| Module / namespace | `salesorders` / `ztrainlrext` (confirmed) |
 | Title / description | `UX403 list report extension` / `UX403 list report extension.` |
-| SAPUI5 version | as the sandbox |
+| `generateLROPAnnotations` / `generateFormAnnotations` | `false` / `false` (the UI annotations come from the backend; *Net Amount* is added in step 8) |
+| SAPUI5 version | as the sandbox (Ex18: 1.136.23) |
 | Deployment / FLP config | not added |
 
-Clean-up as in Ex15: folder `fiorielements-FE/`, placeholders for host and client in `ui5*.yaml`, relative URLs in `.appGenInfo.json` and the app `README.md`, `.nvmrc` (`22`), `run_manifest_validation`, `run_ui5_linter`.
+Then rename the generated folder to `fiorielements-FE/`.
 
-**Test:** the list report shows sales orders with four columns.
+**Check the floorplan right after generation:** `sap.app.sourceTemplate.id` in `manifest.json` must end in `:lrop`; the page block in `sap.ui.generic.app` must be `sap.suite.ui.generic.template.ListReport` (plus the Object Page). Unlike Ex18 (ALP), **keep the generated List Report page block**; do not copy the Ex18 page settings.
+
+**Align with the Ex18 app** (`ux403-ex18-TitleArea/fiorielements-FE`). The `fiori-mcp` generator writes a real FLP sandbox (`webapp/test/flpSandbox.html` and helper files) and the real host and client into tracked files:
+
+- copy `package.json` scripts, `.gitignore` (with `*.personal.yaml`), `.nvmrc` (`22`), `ui5.yaml`, `ui5-local.yaml`, `ui5-mock.yaml`, `ui5-deploy.yaml` from Ex18 and change the names (app ID, BSP `ZUX403_LREXT`, service);
+- npm scripts `start-personal`, `deploy`, `deploy-test`, `undeploy` with `ui5-deploy.personal.yaml`; the previews open the virtual `test/flp.html#app-preview`;
+- remove `webapp/test/`;
+- placeholders for host and client in `ui5*.yaml`; relative URLs in `.appGenInfo.json` and the app `README.md`; check `.vscode/launch.json` (ignored);
+- create the untracked `ui5.personal.yaml` / `ui5-deploy.personal.yaml` with the real values;
+- `npm install`, `run_manifest_validation`, `run_ui5_linter` (only `no-outdated-manifest-version` expected, accepted).
+
+**Test:** the list report shows sales orders with four columns (mock and live).
 
 ## 8. Column *Net Amount* (local annotation)
 
-Guided Development → *Add and edit table columns*:
+In Ex17/Ex18 `fiori-mcp` `list_functionality` offered nothing for annotations. Check it again briefly; otherwise a **hand edit** in `webapp/annotations/annotation.xml`: a local `UI.LineItem` for `ZCDS_UX403_BDFT_00Type` with all five columns, checked against `search_docs`, keeping the generated namespace alias; then `run_manifest_validation` and `run_ui5_linter`. With `start-mock` / `start-personal` running, a browser reload shows the change.
+
+The course does this with Guided Development → *Add and edit table columns*:
 
 | Field | Value |
 |---|---|
@@ -217,7 +259,7 @@ The guide writes a local `UI.LineItem` into `annotation.xml`. A local `UI.LineIt
 
 ## 9. Custom action *Calculate Difference*
 
-First check whether the Fiori MCP server offers a custom action function. Fallback: Guided Development → *Add a custom action to a page using extensions*.
+First `fiori-mcp` `list_functionality`: in Ex17/Ex18 it offered manifest settings and `create-controller-extension`. Try `create-controller-extension` (`get_functionality_details` → `execute_functionality`) for the controller; if the action entry is not part of it, add it in `manifest.json` by hand, checked against `search_docs`. Then `run_manifest_validation` and `run_ui5_linter`. Course route (reference): Guided Development → *Add a custom action to a page using extensions*.
 
 Step 1, controller:
 
@@ -287,9 +329,11 @@ sap.ui.define([
 - Logic as in the course (figures in Task 3.2): OData model, selected context, `read` inside a Promise, message to the message manager, `securedExecution`.
 - `sap/ui/core/Messaging` and `sap/ui/core/message/MessageType` replace `sap.ui.getCore().getMessageManager()` and `sap.ui.core.MessageType` (deprecated). Check that the sandbox UI5 version provides them (1.118 or later).
 - The currency comes from the sales order instead of the fixed `EUR`.
-- Run `get_guidelines` before writing the code, `run_ui5_linter` after.
+- Run `get_guidelines` before writing the code, `run_ui5_linter` (and `run_manifest_validation`) after.
 
 ## 11. Test the app
+
+Live preview (`npm.cmd run start-personal`) is the reference; `start-mock` for a quick check. Changes to `annotation.xml`, `manifest.json` and the controller show up after a browser reload while the server runs.
 
 Select a sales order and choose *Calculate Difference*: a message shows the difference (course: *The difference between the Gross Amount and Net Amount is 4130.03 EUR* for one order). Without a selection the button is disabled.
 
@@ -301,9 +345,17 @@ Select a sales order and choose *Calculate Difference*: a message shows the diff
 | Package | `$ZCODE_UX403_UI` (local, **not** the abapGit package); no transport |
 | Config | `ui5-deploy.yaml` (tracked, placeholders); real host and client in the untracked `ui5-deploy.personal.yaml` |
 
-1. Create `ui5-deploy.personal.yaml`. The backend URL is the `url:` under `backend:` in `ui5.personal.yaml`, **not** the first `url:` (`https://ui5.sap.com`).
-2. In `fiorielements-FE/`: `npm run deploy-test`, check the summary **including the target host**, then `npm run deploy`.
-3. Test `/sap/bc/ui5_ui5/sap/zux403_lrext/index.html` in the sandbox.
+1. Create `ui5-deploy.personal.yaml` from `ui5-deploy.yaml`, with the real values. The backend URL is the `url:` under `backend:` in `ui5.personal.yaml`, **not** the first `url:` (`https://ui5.sap.com`).
+2. **Dry run first.** In your own terminal (`fiorielements-FE/`): `npm.cmd run deploy-test`, check the summary **including the target host**, then `npm.cmd run deploy`.
+3. From a non-interactive shell (Claude Code), `fiori deploy` waits for a confirmation it cannot get. Build, then deploy with `--yes`:
+
+   ```sh
+   npm run build
+   npx fiori deploy --config ui5-deploy.personal.yaml --testMode true --yes   # dry run, check the target host
+   npx fiori deploy --config ui5-deploy.personal.yaml --yes                   # real deploy
+   ```
+
+4. Test `/sap/bc/ui5_ui5/sap/zux403_lrext/index.html` in the sandbox.
 
 ## Continue on another computer
 
@@ -315,9 +367,9 @@ Select a sales order and choose *Calculate Difference*: a message shows the diff
 
 ## Conventions Carried Over
 
-| From Ex15/Ex16 | Here |
+| From Ex15–Ex18 | Here |
 |---|---|
-| SAP system is the source of truth for `src/`; never edit it by hand | same |
+| SAP system is the source of truth for `src/`; never edit it by hand | same, except the first-version DDLS/DDLX pulled into the sandbox ([Route](#route-from-ex18), Ex18) |
 | `.abapgit.xml`: starting folder `/src/`, folder logic `PREFIX`, language `E` | copied, name changed |
 | `*.pdf`, OS files, `*.personal.yaml`, `.vscode/` ignored | same `.gitignore` |
 | Front end in `fiorielements-FE/`; placeholders in `ui5*.yaml`, real values in `*.personal.yaml` | same |
@@ -332,9 +384,12 @@ One exercise per repository, so `main` is enough.
 
 ## Open Assumptions
 
+- **Differences from the tested SADL view** (`ZCDS_UX403_SADL_00` / `ZCDS_UX403_SADL_00_UI`, besides names and dropped fields). Already activated in this sandbox by other views: `@AbapCatalog.compiler.compareFilter: true` and `@AccessControl.authorizationCheck: #CHECK` without an access control (Ex14–Ex18); `@Semantics.amount.currencyCode` on an amount whose currency field is renamed, plus `@Semantics.currencyCode: true` (Ex15, on `SEPM_I_SalesOrderItem`); `@UI.headerInfo.description` (Ex15). **Never activated before:** the currency semantics on `GrossAmount` and `NetAmount` of `SEPM_I_SalesOrder` (SADL had none there); header info with `description: CustomerName` and without `type: #STANDARD`; `@UI.selectionField` on `SalesOrderID`. Low risk; expect at most warnings at the pull. **Kept from SADL (17.12.2026):** `@Search.searchable`, `@Search.defaultSearchElement` on `SalesOrderID`, `CustomerID`, `CustomerName`, and `@UI.hidden` on `CurrencyCode`. **Dropped on purpose:** the value help association `_CustomerVH` / `@Consumption.valueHelp`, the explicit column labels and `importance` of the SADL metadata extension (labels now come from the SEPM data elements; not yet seen in this view). The course views in `ux403_BE` on `SEPM_I_SalesOrder` activate `GrossAmount`/`NetAmount` without own currency semantics, so the inherited reference is enough there too.
+- **DDL source name.** The SADL DDL source is `ZCDS_UX403_SADLV2` and defines the entity `ZCDS_UX403_SADL_00`; here source and entity share the name `ZCDS_UX403_BDFT_00` (as Ex14–Ex18).
+- **`.ddls.baseinfo`.** `FROM`: `SEPM_I_BUSINESSPARTNER` (from the `_Customer` path) and `SEPM_I_SALESORDER`; no `ASSOCIATED` (no association is exposed; SADL listed `ZC_UX403CUSTOMERVH`). abapGit rewrites it on the next push.
 - **What `BDFT` was.** The course service is not created in this series; the name may stand for a draft-enabled view. The exercise uses no draft feature, so a plain view is enough.
 - **Local `UI.LineItem`.** Guided Development may write only the new column, which would hide the other four. Check after step 8.
-- **Messaging APIs.** `sap/ui/core/Messaging` needs UI5 1.118 or later; the sandbox ran 1.136 for Ex15.
+- **Messaging APIs.** `sap/ui/core/Messaging` needs UI5 1.118 or later; the sandbox runs 1.136.23.
 - **Message display.** The course screenshot shows the message as a popover next to the table. Check that the List Report shows messages added to the message manager without further code.
 
 ---
@@ -354,8 +409,9 @@ One exercise per repository, so `main` is enough.
 - ✅ repository created; conventions, `.abapgit.xml` and `.gitignore` copied from Ex16
 - ✅ Claude Code files protected by local Git hooks
 - ✅ backend source prepared (steps 2–3) and controller code prepared (step 10)
-- [ ] names and app ID confirmed
-- [ ] checklist *Before Scaffolding* completed
+- ✅ route and lessons from Ex17/Ex18 carried over (17.12.2026)
+- ✅ names and app ID confirmed; service registration in `$TMP`, repository public (17.12.2026)
+- ✅ checklist *Before Scaffolding* completed (17.12.2026)
 - [ ] backend objects created and activated (company sandbox)
 - [ ] service registered as local object and verified
 - [ ] backend pushed with abapGit
@@ -367,7 +423,7 @@ One exercise per repository, so `main` is enough.
 
 ## Lessons Learned
 
-*To be filled in during the exercise.* Carried over from Ex15 and Ex16:
+*To be filled in during the exercise.* Carried over from Ex15 to Ex18:
 
 - **npm scripts** run only inside `fiorielements-FE/`; the repository root has no `package.json`.
 - **Stale `sap-iapp-state` links** cause *"Could not parse navigation variant from URL"*; open the app without the state parameter.
@@ -376,6 +432,13 @@ One exercise per repository, so `main` is enough.
 - **Generator 1.20.4 (OData V2 ALP, Ex16):** no `webapp/test/` folder (the scripts open the virtual `test/flp.html#app-preview`); `.vscode/launch.json` is written into the repository root; the app `.gitignore` lacks `*.personal.yaml`. Add `start-personal` and the deploy scripts with `ui5-deploy.personal.yaml`.
 - **`ui5lint` asks for manifest version 2** (`no-outdated-manifest-version`): accepted in Ex15 and Ex16 for OData V2 Fiori Elements apps; no `ui5lint --fix`.
 - **abapGit staging (Ex16):** if the service registration lands in the abapGit package, `SICF`, `IWSG` and a second `SUSH` are pushed, and the `SICF` file name contains system ID and client. Check the staging list before the first push and decide: `$TMP` (repository stays public) or keep it in the transport (repository private, as Ex16).
+- **Backend via abapGit pull (Ex18):** DDLS/DDLX written into `src/` in abapGit format were pulled without differences. The pull activated the view but **did not generate the `@OData.publish` service**; reactivating the view in ADT generated it. Service registration (`$TMP`) and abapGit push then worked as usual (`IWSV`, `IWMO`, `IWVB`, one `SUSH` with `S_SERVICE` defaults only; no `SICF`/`IWSG`). Steps 2–6.
+- **Generator via `fiori-mcp` (Ex18):** `generate_fiori_app_odata` writes a real FLP sandbox under `webapp/test/` and the real host and client into tracked files (`ui5*.yaml`, `.appGenInfo.json`, app `README.md`). Align with the predecessor app right after generation and remove `webapp/test/` (step 7).
+- **Wrong floorplan from the generator (Ex17):** generator 1.20.4 once produced a List Report instead of the requested ALP. Check `sourceTemplate.id` right after generation; here it must end in `:lrop` (step 7).
+- **MCP functions (Ex17/Ex18):** `list_functionality` offered nothing for annotations (`Common.ValueList`) and no `keyPerformanceIndicators` setting, but it does offer manifest settings (page and table settings) and `create-controller-extension`. Use MCP where it exists; otherwise hand edits checked against `search_docs`, then `run_manifest_validation` and `run_ui5_linter` (steps 8–10).
+- **Metadata download (Ex18):** `download_odata_service_metadata` fetches only `$metadata`, not the `_VAN` annotation document; the generator downloads both, so the UI annotations are checked in `webapp/localService/` after step 7 (step 5).
+- **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up after a browser reload, without a restart.
+- **Deploy (Ex17/Ex18):** dry run first and check the target host. `fiori deploy` waits for a confirmation a non-interactive shell cannot give: after `npm run build`, `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (step 12).
 
 ---
 
