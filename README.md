@@ -367,11 +367,15 @@ One exercise per repository, so `main` is enough.
 
 ## Lessons Learned
 
-*To be filled in during the exercise.* Carried over from Ex15:
+*To be filled in during the exercise.* Carried over from Ex15 and Ex16:
 
 - **npm scripts** run only inside `fiorielements-FE/`; the repository root has no `package.json`.
 - **Stale `sap-iapp-state` links** cause *"Could not parse navigation variant from URL"*; open the app without the state parameter.
 - **Deploy target:** the backend is the `url:` under `backend:`; check the target host in the `deploy-test` summary.
+- **PowerShell may block `npm`** on Windows (*npm.ps1 is not digitally signed*, execution policy): call `npm.cmd` instead, e.g. `npm.cmd run start-mock`. Don't loosen the execution policy.
+- **Generator 1.20.4 (OData V2 ALP, Ex16):** no `webapp/test/` folder (the scripts open the virtual `test/flp.html#app-preview`); `.vscode/launch.json` is written into the repository root; the app `.gitignore` lacks `*.personal.yaml`. Add `start-personal` and the deploy scripts with `ui5-deploy.personal.yaml`.
+- **`ui5lint` asks for manifest version 2** (`no-outdated-manifest-version`): accepted in Ex15 and Ex16 for OData V2 Fiori Elements apps; no `ui5lint --fix`.
+- **abapGit staging (Ex16):** if the service registration lands in the abapGit package, `SICF`, `IWSG` and a second `SUSH` are pushed, and the `SICF` file name contains system ID and client. Check the staging list before the first push and decide: `$TMP` (repository stays public) or keep it in the transport (repository private, as Ex16).
 
 ---
 
