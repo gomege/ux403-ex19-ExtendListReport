@@ -6,7 +6,7 @@ A **List Report** of sales orders gets a **custom action** *Calculate Difference
 
 The course uses a service `ZCDS_UX403_BDFT_##_CDS` that it does not create in any exercise of this series. Here a small view `ZCDS_UX403_BDFT_00` on `SEPM_I_SalesOrder` provides the fields the exercise needs.
 
-**State of this repository: starter setup (15.12.2026).** The repository structure, conventions and backend source are prepared. The backend objects and the Fiori Elements app do not exist yet. See [Status](#status).
+**State of this repository: exercise finished (17.12.2026).** Backend, app, *Net Amount* column and custom action are deployed as BSP `ZUX403_LREXT` and tested in the sandbox. See [Status](#status).
 
 ---
 
@@ -375,6 +375,8 @@ Select a sales order and choose *Calculate Difference*: a message shows the diff
 
 4. Test `/sap/bc/ui5_ui5/sap/zux403_lrext/index.html` in the sandbox.
 
+**Result 17.12.2026:** `ui5-deploy.personal.yaml` checked first (target = backend of `ui5.personal.yaml`, same client, not `ui5.sap.com`; BSP `ZUX403_LREXT`, package `$ZCODE_UX403_UI`, no transport). `npm run build`, dry run with `--testMode true --yes` without problems, then `npx fiori deploy --config ui5-deploy.personal.yaml --yes`: BSP newly created, application index updated (`apps/ztrainlrext.salesorders`), *Deployment Successful*. The build (`ui5.yaml`) also uploads `localService/` (mock metadata; harmless).
+
 ## Continue on another computer
 
 - **Git** has everything except personal values: clone or `git pull`, then `npm ci` in `fiorielements-FE/` (Node ≥ 22.13, see `.nvmrc`).
@@ -422,7 +424,7 @@ One exercise per repository, so `main` is enough.
 
 ## Status
 
-**Starter setup (15.12.2026)**
+**Exercise finished (17.12.2026)**
 
 - ✅ repository created; conventions, `.abapgit.xml` and `.gitignore` copied from Ex16
 - ✅ Claude Code files protected by local Git hooks
@@ -434,8 +436,8 @@ One exercise per repository, so `main` is enough.
 - ✅ service registered as local object; `$metadata` verified (17.12.2026)
 - ✅ backend pushed with abapGit (17.12.2026)
 - ✅ Fiori Elements app generated, cleaned and validated (17.12.2026; preview test open)
-- [ ] *Net Amount* column and custom action added and tested live
-- [ ] deployed and tested in the sandbox
+- ✅ *Net Amount* column and custom action added and tested live (17.12.2026)
+- ✅ deployed and tested in the sandbox (17.12.2026)
 
 ---
 
