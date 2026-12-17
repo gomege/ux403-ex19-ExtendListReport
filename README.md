@@ -462,6 +462,15 @@ One exercise per repository, so `main` is enough.
 - **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up after a browser reload, without a restart.
 - **Deploy (Ex17/Ex18):** dry run first and check the target host. `fiori deploy` waits for a confirmation a non-interactive shell cannot give: after `npm run build`, `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (step 12).
 
+**Added from Ex20 (`ux403-ex20-ExtendOverviewPage`, Overview Page, 17.12.2026).** Not needed for this List Report; kept here for the next exercises. Details in the Ex20 README, steps 7, 10 and 11.
+
+- **OVP without global filter entity set:** `generate_fiori_app_odata` with `FE_OVP` writes `sap.ovp.globalFilterModel` but no `globalFilterEntitySet`; without it the SmartFilterBar has no entity. Add the main entity set after generation (not a value-help entity, Ex15).
+- **MCP functions for OVP:** `list_functionality` offers only the global `sap.ovp` settings; no functions for cards or custom filters. Cards, custom filter and custom card are hand edits checked against `search_docs`.
+- **OVP custom filter in live mode:** the SmartFilterBar fires `filterChange` and the live search only for its own fields. A custom control in `SmartFilterBarControlConfigurationExtension` needs a `change` handler that calls `fireFilterChange()` and `search()` on the filter bar; otherwise `getCustomFilters` is not applied and the cards ignore it (no *Go* button with `enableLiveFilter`).
+- **OVP custom card and filters:** the overview page adds global and custom filters only to card reads with `custom: {_requestFrom: 'ovp_internal'}` (as the standard cards do); `setRelevantFilters` receives only the SmartFilterBar filters, not `getCustomFilters`. The parameter is OVP-internal: check it after UI5 upgrades.
+- **Texts in OVP cards:** inside a card view the app texts are model `@i18n`, not `i18n` (`{@i18n>card01_title}`).
+- **Reading the UI5 sources:** where course, documentation and behaviour disagree, the `-dbg.js` sources of the exact version on the public UI5 CDN (e.g. `https://ui5.sap.com/1.136.23/resources/…`) settle it.
+
 ---
 
 ## Source
