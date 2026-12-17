@@ -243,6 +243,8 @@ Then rename the generated folder to `fiorielements-FE/`.
 - create the untracked `ui5.personal.yaml` / `ui5-deploy.personal.yaml` with the real values;
 - `npm install`, `run_manifest_validation`, `run_ui5_linter` (only `no-outdated-manifest-version` expected, accepted).
 
+**Result 17.12.2026:** generated with `fiori-mcp` `generate_fiori_app_odata` (floorplan `FE_LROP`, name `salesorders`, namespace `ztrainlrext`, UI5 1.136.23, both annotation generators off), folder renamed to `fiorielements-FE/`. Floorplan correct (`@sap/generator-fiori:lrop`, `ListReport` + `ObjectPage`); the generated page block (`smartVariantManagement`, date range, `ResponsiveTable`) is kept. As in Ex18 the generator wrote `webapp/test/flpSandbox.html` plus three helper files and the real host and client into `ui5*.yaml`, `.appGenInfo.json` and the app `README.md`; no `.vscode/` in the repository root this time. Aligned: `package.json`, `.gitignore`, `.nvmrc`, `ui5*.yaml`, `ui5-deploy.yaml` and the two personal files copied from Ex18 with the new names; `webapp/test/` removed; relative service URL in `.appGenInfo.json` and the app `README.md`. `ZCDS_UX403_BDFT_00_CDS_VAN.xml` contains `UI.HeaderInfo`, `UI.LineItem` (four columns), `UI.SelectionFields` (`SalesOrderID`, `CustomerID`) and `UI.Hidden` on `CurrencyCode`. `npm install`; `run_manifest_validation` valid; `run_ui5_linter` only `no-outdated-manifest-version` (accepted). The local `annotation.xml` is empty; the service namespace has the alias `SAP`.
+
 **Test:** the list report shows sales orders with four columns (mock and live).
 
 ## 8. Column *Net Amount* (local annotation)
@@ -416,7 +418,7 @@ One exercise per repository, so `main` is enough.
 - ✅ backend objects pulled with abapGit and reactivated (17.12.2026)
 - ✅ service registered as local object; `$metadata` verified (17.12.2026)
 - ✅ backend pushed with abapGit (17.12.2026)
-- [ ] Fiori Elements app generated, cleaned and validated
+- ✅ Fiori Elements app generated, cleaned and validated (17.12.2026; preview test open)
 - [ ] *Net Amount* column and custom action added and tested live
 - [ ] deployed and tested in the sandbox
 

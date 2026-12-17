@@ -1,0 +1,28 @@
+{
+  "generationParameters": {
+    "generationDate": "Thu Dec 17 2026 14:45:20 GMT+0100 (Mitteleuropäische Normalzeit)",
+    "generatorPlatform": "CLI",
+    "serviceType": "OData URL",
+    "metadataFilename": "",
+    "serviceUrl": "/sap/opu/odata/sap/ZCDS_UX403_BDFT_00_CDS/",
+    "appName": "salesorders",
+    "appTitle": "UX403 list report extension",
+    "appDescription": "UX403 list report extension.",
+    "appNamespace": "ztrainlrext",
+    "ui5Theme": "sap_horizon",
+    "ui5Version": "1.136.23",
+    "enableEslint": false,
+    "enableTypeScript": false,
+    "showMockDataInfo": true,
+    "generatorVersion": "1.20.4",
+    "template": "List Report Page V2",
+    "generatorName": "SAP Fiori Application Generator",
+    "entityRelatedConfig": [
+      {
+        "type": "Main Entity",
+        "value": "ZCDS_UX403_BDFT_00"
+      }
+    ],
+    "launchText": "To launch the generated application, run the following from the generated application root folder:\n\n```\n    npm start\n```"
+  }
+}
