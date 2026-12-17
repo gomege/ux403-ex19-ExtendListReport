@@ -1,0 +1,26 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName:       'Sales Order',
+                  typeNamePlural: 'Sales Orders',
+                  title:          { value: 'SalesOrderID' },
+                  description:    { value: 'CustomerName' } }
+annotate view ZCDS_UX403_BDFT_00 with
+{
+  @UI.lineItem:       [ { position: 10 } ]
+  @UI.selectionField: [ { position: 10 } ]
+  SalesOrderID;
+
+  @UI.lineItem:       [ { position: 20 } ]
+  @UI.selectionField: [ { position: 20 } ]
+  CustomerID;
+
+  @UI.lineItem: [ { position: 30 } ]
+  CustomerName;
+
+  @UI.lineItem: [ { position: 40 } ]
+  GrossAmount;
+
+  // NetAmount: column added locally with Guided Development (step 8)
+
+  @UI.hidden: true
+  CurrencyCode;
+}
